@@ -339,6 +339,11 @@ async function main() {
   let errors = 0, warnings = 0, views = 0;
   for (const { w, h, fit } of viewports as { w: number; h: number; fit?: boolean }[]) {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    // SwiftShader runners rebuild the three.js scene (3D is the load default) on a
+    // blocked main thread for minutes — mode radios and other chrome clicks routinely
+    // sit behind that. The 30s Playwright default is a local-machine number; give
+    // every unqualified action real headroom (explicit timeouts below stay as authored).
+    page.setDefaultTimeout(90_000);
     await page.addInitScript(hookCanvasText);
     page.on("pageerror", (e) => {
       console.log(`  pageerror at ${w}x${h}: ${e.message}`);
