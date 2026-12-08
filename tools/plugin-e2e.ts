@@ -216,10 +216,12 @@ try {
   await page.getByRole("button", { name: "Whisper" }).click();
   await until("a saved setting reaches the project", async () => (await state()).settings.voiced === false);
   await page.getByRole("button", { name: "Whisper" }).click();
-  // the 3D face is a chunk of its own, over the same protocol
+  // the 3D face is a chunk of its own, over the same protocol — and it is the
+  // load default now, so the play shots above already show it; toggle to the
+  // sagittal variant to prove the toggle path works over the protocol too
   await page.getByRole("checkbox", { name: "3D" }).click().catch(() => page.getByText("3D", { exact: true }).click());
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${outDir}/play-3d.png` });
+  await page.screenshot({ path: `${outDir}/play-2d.png` });
   await page.getByRole("radio", { name: "Sing" }).click();
   await until("back to Sing", async () => (await state()).settings.mode === "sing");
 

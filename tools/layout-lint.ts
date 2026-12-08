@@ -447,10 +447,15 @@ async function main() {
       await check(`${m} (running)`);
       await pages(`${m} (running)`);
       if (m === "play") {
-        // the 3D face lays its readouts out on its own
-        await page.locator(".view-toggles .toggle", { hasText: "3D" }).click();
-        await check("play (running), 3D", 2500);
-        await page.locator(".view-toggles .toggle", { hasText: "3D" }).click();
+        // the 3D face lays its readouts out on its own. 3D is the load default now,
+        // so the base shots above already show it: toggle OFF for the sagittal
+        // variant, then back ON — and the ON rebuild compiles the whole three.js
+        // scene on a blocked main thread, which blows the 30s action timeout on
+        // CI's SwiftShader runner, so give these clicks real headroom.
+        const three = page.locator(".view-toggles .toggle", { hasText: "3D" });
+        await three.click({ timeout: 60_000 });
+        await check("play (running), 2D", 2500);
+        await three.click({ timeout: 120_000 });
       }
       // (the plugin sings what the host plays: no tunes, no clips)
       if (m === "sing" && !plugin) {
