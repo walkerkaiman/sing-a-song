@@ -235,7 +235,13 @@ export function AnatomyView3D(props: { slots?: SlotsFn; info?: InfoFn; showForma
         cssScale(ctx, w, h);
         if (r.caliper) {
           const [cx, cy] = r.project(r.caliper.x, r.caliper.y, r.caliper.z);
-          label(ctx, r.caliper.area <= 0.0005 ? "CLOSED" : `${r.caliper.area.toFixed(2)} CM²`, cx + 10, cy - 6, { size: 11, color: V.white, ls: 0.12 });
+          // Sing and Speak write the words in front of the lips: when the smallest
+          // constriction is at the lips, the area tag goes behind it, same rule as
+          // the sagittal view's drawCalipers
+          const fv = r.faceView(m, f, a);
+          const lips = fv.handles(m, f, a).find((h) => h.id === "lips")!.pos;
+          const atLips = fv.X(lips) - cx < 1.5 * fv.pxPerCm;
+          label(ctx, r.caliper.area <= 0.0005 ? "CLOSED" : `${r.caliper.area.toFixed(2)} CM²`, atLips ? cx - 10 : cx + 10, cy - 6, { size: 11, color: V.white, ls: 0.12, align: atLips ? "right" : "left" });
         }
         if (readouts) {
           const info = infoRef.current(m, f, tele).map((s) => s.toUpperCase());

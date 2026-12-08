@@ -687,6 +687,10 @@ for (const slowAt of ["48000", "any", "48000-gesture"]) {
  * a drag before the audio existed moved only the drawing, up through the skull, in silence.
  */
 async function grabTongueFirst(page: Page, tag: string) {
+  // the tongue handle lives on the 2D sagittal face: the 3D head orbits and
+  // takes pets, but has no draggable handles, so face the view before the hover grid
+  const three = page.getByRole("checkbox", { name: "3D" });
+  if ((await three.count()) && (await three.isChecked())) await three.uncheck();
   const box = (await page.locator(".anatomy canvas").boundingBox())!;
   const anatomy = page.locator(".anatomy");
   // the tongue handle, found by hovering a grid finer than its 22 px hit radius
